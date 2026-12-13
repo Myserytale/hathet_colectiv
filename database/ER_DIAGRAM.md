@@ -105,16 +105,28 @@ erDiagram
 | `idx_zones_status` | `(status, zone_type)` | "Find NORMAL bars/food" for flash-discount targeting |
 | `idx_discounts_active_target` | `(active, target_zone_id)` | Active promo lookup per zone (`v_zone_occupancy`) |
 
-### Query plans
+### Query plans (`EXPLAIN ANALYZE`, PostgreSQL 16, 200,000 synthetic ledger rows)
 
-Expected plans on a populated ledger (run with `EXPLAIN ANALYZE` after loading the simulator for a few waves):
+| Query | Plan | Execution |
+| :--- | :--- | ---: |
+| `... WHERE debit_wallet_id = 'w_attendee_01' ORDER BY synced_at DESC LIMIT 20` | Index Scan using `idx_ledger_debit_created` (no Sort node) | 0.037 ms |
+| `... WHERE pos_terminal_id = 'POS_7' ORDER BY synced_at DESC LIMIT 50` | Index Scan using `idx_ledger_pos_synced` | 0.053 ms |
+| `... ORDER BY synced_at DESC, entry_id DESC LIMIT 20` (recent ledger) | Index Scan using `idx_ledger_synced` | 0.043 ms |
+| `... WHERE idempotency_key = ?` (dedup on sync) | Index Only Scan using the `UNIQUE` index | 0.034 ms |
+| `SELECT * FROM v_ledger_reconciliation` | Parallel Seq Scans (it sums the whole ledger by design) | 70 ms |
 
-| Query | Expected plan |
-| :--- | :--- |
-| `SELECT * FROM ledger_entries WHERE debit_wallet_id = 'w_attendee_01' ORDER BY synced_at DESC LIMIT 20` | Index Scan using `idx_ledger_debit_created` (no sort node) |
-| `SELECT * FROM ledger_entries WHERE pos_terminal_id = 'POS_SIMULATOR_01' ORDER BY synced_at DESC LIMIT 50` | Index Scan using `idx_ledger_pos_synced` |
-| `SELECT * FROM ledger_entries ORDER BY synced_at DESC, entry_id DESC LIMIT 20` | Index Scan using `idx_ledger_synced` + Limit |
-| `SELECT * FROM zones WHERE h3_index = '8a2a1072b51ffff'` | Index Scan using `idx_zones_h3_index` |
+The rows were generated inside a rolled-back transaction:
+
+```sql
+BEGIN;
+INSERT INTO ledger_entries (idempotency_key, debit_wallet_id, credit_wallet_id, amount, pos_terminal_id, qr_nonce, created_offline_at, synced_at)
+SELECT 'bench_' || g, 'w_attendee_0' || (1 + g % 5), (ARRAY['w_bar_north','w_bar_south','w_bar_vip'])[1 + g % 3],
+       1 + (g % 40), 'POS_' || (g % 25), 'n' || g, 1797000000 + g, 1797000000 + g
+FROM generate_series(1, 200000) g;
+ANALYZE ledger_entries;
+EXPLAIN ANALYZE ...;
+ROLLBACK;
+```
 
 > On the 6-row seeded `zones` table PostgreSQL correctly prefers a Seq Scan; the zone indexes only pay off at larger venue sizes.
 

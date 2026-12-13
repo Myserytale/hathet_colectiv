@@ -88,17 +88,20 @@ LEFT JOIN (SELECT debit_wallet_id AS wallet_id, SUM(amount) AS total
 
 -- Single-row system summary. Invariants: net_drift = 0.00, balance_drift = 0.00, wallets_out_of_balance = 0.
 CREATE OR REPLACE VIEW v_ledger_reconciliation AS
-SELECT (SELECT COUNT(*) FROM ledger_entries)                        AS entry_count,
-       (SELECT COALESCE(SUM(amount), 0.00) FROM ledger_entries)     AS total_debits,
-       (SELECT COALESCE(SUM(amount), 0.00) FROM ledger_entries)     AS total_credits,
+SELECT l.entry_count,
+       l.total_amount                                   AS total_debits,
+       l.total_amount                                   AS total_credits,
        -- Every entry debits and credits the same amount, so this is 0.00 by construction.
-       0.00::NUMERIC(12, 2)                                         AS net_drift,
-       SUM(r.opening_balance)                                       AS total_opening_balance,
-       SUM(r.actual_balance)                                        AS total_current_balance,
+       0.00::NUMERIC(12, 2)                             AS net_drift,
+       SUM(r.opening_balance)                           AS total_opening_balance,
+       SUM(r.actual_balance)                            AS total_current_balance,
        -- Money is only moved, never created: current total must equal opening total.
-       SUM(r.actual_balance) - SUM(r.opening_balance)               AS balance_drift,
-       COUNT(*) FILTER (WHERE r.drift <> 0.00)                      AS wallets_out_of_balance
-FROM v_wallet_reconciliation r;
+       SUM(r.actual_balance) - SUM(r.opening_balance)   AS balance_drift,
+       COUNT(*) FILTER (WHERE r.drift <> 0.00)          AS wallets_out_of_balance
+FROM v_wallet_reconciliation r
+CROSS JOIN (SELECT COUNT(*) AS entry_count, COALESCE(SUM(amount), 0.00) AS total_amount
+            FROM ledger_entries) l
+GROUP BY l.entry_count, l.total_amount;
 
 -- Live occupancy per zone plus the newest active flash discount pointing crowds to it.
 CREATE OR REPLACE VIEW v_zone_occupancy AS
