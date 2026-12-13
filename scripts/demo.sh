@@ -91,7 +91,7 @@ cmd_smoke() {
   echo ""
   echo "=== 4. Sync Offline Batch & Prove Idempotency (POST /api/v1/transactions/sync) ==="
   local idem_key="tx_demo_$(date +%s)_001"
-  local sync_payload="{\"posTerminalId\":\"POS_BAR_NORTH_01\",\"transactions\":[{\"idempotencyKey\":\"${idem_key}\",\"debitWalletId\":\"w_attendee_01\",\"creditWalletId\":\"w_bar_north\",\"amount\":25.00,\"createdOfflineAt\":${issued_at}}]}"
+  local sync_payload="{\"posTerminalId\":\"POS_BAR_NORTH_01\",\"transactions\":[{\"idempotencyKey\":\"${idem_key}\",\"debitWalletId\":\"w_attendee_01\",\"creditWalletId\":\"w_bar_north\",\"amount\":25.00,\"createdOfflineAt\":${issued_at},\"qrToken\":${QR_JSON}}]}"
   echo "First upload (expect syncedCount: 1):"
   curl -fsS -X POST "$BASE_URL/api/v1/transactions/sync" -H "Content-Type: application/json" -d "$sync_payload" && echo ""
   echo "Retry upload with same idempotencyKey (expect skippedDuplicates: 1):"
@@ -109,8 +109,9 @@ cmd_smoke() {
   cmd_sim
 
   echo ""
-  echo "=== 7. Verify Seeded PostgreSQL 16 Wallets ==="
+  echo "=== 7. Verify PostgreSQL 16 Wallets & Ledger Reconciliation ==="
   docker compose exec -T postgres psql -U pulsevenue -d pulsevenue -c "SELECT wallet_id, owner_name, balance, currency FROM wallets;"
+  docker compose exec -T postgres psql -U pulsevenue -d pulsevenue -c "SELECT * FROM v_ledger_reconciliation;"
 }
 
 cmd_logs() {

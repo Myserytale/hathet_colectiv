@@ -21,17 +21,11 @@ jobs:
           distribution: "temurin"
           cache: "maven"
 
-      - name: Compile Java 21 Sources & Run QA Test Suite
+      - name: Build with Maven & Run QA Test Suite
+        working-directory: backend
         run: |
-          mkdir -p backend/target/classes
-          javac -d backend/target/classes $(find backend/src -name "*.java")
-          java -cp backend/target/classes com.pulsevenue.PulseVenueTest
-
-      - name: Package Executable Backend JAR
-        run: |
-          jar --create --file backend/target/pulsevenue-backend.jar \
-            --main-class com.pulsevenue.PulseVenueApplication \
-            -C backend/target/classes .
+          mvn -B -q package
+          java -cp target/pulsevenue-backend.jar:target/test-classes com.pulsevenue.PulseVenueTest
 
       - name: Upload Backend JAR Artifact
         uses: actions/upload-artifact@v4
@@ -92,6 +86,9 @@ jobs:
         run: |
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/schema.sql
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/seed.sql
+          psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/seed.sql
+          psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/verify_db.sql
           psql -h localhost -U pulsevenue -d pulsevenue -c "SELECT wallet_id, balance, currency FROM wallets;"
 
   docs-and-governance:
@@ -100,6 +97,13 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
 
       - name: Run Full Skeleton Verification Script
         run: bash scripts/verify_skeleton.sh
