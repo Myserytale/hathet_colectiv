@@ -4,6 +4,7 @@
 -- transaction that is rolled back, so the database is left untouched.
 
 BEGIN;
+\o /dev/null
 
 -- Raises unless `stmt` fails with SQLSTATE `expected`.
 CREATE FUNCTION pg_temp.expect_error(label TEXT, stmt TEXT, expected TEXT) RETURNS VOID AS $$
@@ -94,6 +95,7 @@ SELECT pg_temp.expect('v_zone_occupancy exposes the active discount on its targe
      FROM v_zone_occupancy WHERE zone_id = 'Z_BAR_SOUTH'));
 
 ROLLBACK;
+\o
 
 -- Summary of the real (untouched) data.
 SELECT * FROM v_ledger_reconciliation;
