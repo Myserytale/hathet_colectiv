@@ -92,6 +92,9 @@ jobs:
         run: |
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/schema.sql
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/seed.sql
+          psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/seed.sql
+          psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/verify_db.sql
           psql -h localhost -U pulsevenue -d pulsevenue -c "SELECT wallet_id, balance, currency FROM wallets;"
 
   docs-and-governance:
