@@ -1050,3 +1050,547 @@ button {
   height: 64px;
   color: var(--color-border-interactive);
 }
+
+/* =========================================================
+   ISS-48 — Bartender POS Phase 2
+   Festival Dark Theme — existing PulseVenue design tokens
+   ========================================================= */
+
+/* Network status */
+
+.pos-card .pos-network-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.pos-card .pos-connection-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+
+  min-height: var(--touch-target-min);
+  padding: 12px 20px;
+
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: 30px;
+
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pos-card .pos-offline-banner,
+.pos-card .pos-reconnect-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-interactive);
+  border-left: 6px solid var(--color-status-offline);
+  border-radius: var(--radius-control);
+
+  color: var(--color-text-primary);
+}
+
+.pos-card .pos-offline-banner strong {
+  font-size: var(--font-size-h3);
+  letter-spacing: 0.04em;
+}
+
+.pos-card .pos-offline-banner small {
+  color: var(--color-text-secondary);
+}
+
+.pos-card .pos-reconnect-banner {
+  margin-top: var(--space-6);
+  border-left-color: var(--color-status-normal);
+}
+
+.pos-card .pos-security-note {
+  max-width: none;
+  margin-bottom: var(--space-4);
+
+  font-size: var(--font-size-body-small);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+/* Active POS terminal */
+
+.pos-card .pos-terminal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.pos-card .pos-terminal-panel label,
+.pos-card .pos-field-label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.pos-card .pos-terminal-panel select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-target-min);
+
+  padding: 12px 14px;
+
+  color: var(--color-text-primary);
+  background: var(--color-surface-panel);
+
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-control);
+
+  cursor: pointer;
+}
+
+/* Flash discounts */
+
+.pos-card .pos-promo-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+
+  background: var(--color-surface-elevated);
+
+  border: 1px solid var(--color-accent-primary);
+  border-left: 6px solid var(--color-accent-primary);
+  border-radius: var(--radius-control);
+}
+
+.pos-card .pos-promo-banner strong {
+  font-size: var(--font-size-h3);
+  color: var(--color-accent-primary);
+}
+
+.pos-card .pos-promo-banner small,
+.pos-card .pos-promo-status {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-small);
+}
+
+.pos-card .pos-promo-status {
+  margin-bottom: var(--space-6);
+}
+
+/* Quick product selection */
+
+.pos-card .pos-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.pos-card .pos-product-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-1);
+
+  min-width: 0;
+  min-height: 64px;
+
+  padding: 12px;
+
+  background: var(--color-surface-panel);
+  color: var(--color-text-primary);
+
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-control);
+
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.pos-card .pos-product-button strong {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.pos-card .pos-product-button span {
+  font-size: var(--font-size-body-small);
+  color: var(--color-accent-primary);
+}
+
+/* Numeric keypad */
+
+.pos-card .pos-keypad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pos-card .pos-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.pos-card .pos-keypad-button,
+.pos-card .pos-keypad-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 48px;
+  min-height: 48px;
+
+  background: var(--color-surface-panel);
+  color: var(--color-text-primary);
+
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-control);
+
+  font-weight: var(--font-weight-semibold);
+  touch-action: manipulation;
+}
+
+.pos-card .pos-keypad-button {
+  min-height: 56px;
+  padding: 10px;
+  font-size: var(--font-size-h2);
+}
+
+.pos-card .pos-keypad-clear {
+  padding: 10px 16px;
+  font-size: var(--font-size-body-small);
+}
+
+.pos-card .pos-product-button:hover:not(:disabled),
+.pos-card .pos-keypad-button:hover:not(:disabled),
+.pos-card .pos-keypad-clear:hover:not(:disabled) {
+  border-color: var(--color-accent-primary);
+  opacity: 1;
+}
+
+.pos-card .pos-product-button:active:not(:disabled),
+.pos-card .pos-keypad-button:active:not(:disabled) {
+  background: var(--color-accent-primary);
+  color: var(--color-text-on-accent);
+}
+
+.pos-card .pos-product-button:active:not(:disabled) strong,
+.pos-card .pos-product-button:active:not(:disabled) span {
+  color: var(--color-text-on-accent);
+}
+
+/* Order pricing summary */
+
+.pos-card .pos-order-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  padding: var(--space-4);
+
+  background: var(--color-surface-panel);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.pos-card .pos-order-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pos-card .pos-order-summary span {
+  font-size: var(--font-size-body-small);
+  color: var(--color-text-secondary);
+}
+
+.pos-card .pos-order-summary strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-card .pos-discount-row strong {
+  color: var(--color-accent-primary);
+}
+
+.pos-card .pos-order-total {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.pos-card .pos-order-total strong {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-bold);
+}
+
+.pos-card #pos-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Camera scanner */
+
+.pos-card .pos-camera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  min-width: 0;
+  padding: var(--space-2);
+
+  background: var(--color-surface-panel);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.pos-card .pos-camera-view {
+  width: 100%;
+  min-height: 180px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+
+.pos-card .pos-camera-view video,
+.pos-card .pos-camera-view canvas {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius-control);
+}
+
+.pos-card .pos-camera-error {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-3);
+
+  color: var(--color-text-primary);
+  background: var(--color-surface-elevated);
+
+  border-left: 4px solid var(--color-status-bottleneck);
+  border-radius: var(--radius-control);
+
+  font-size: var(--font-size-body-small);
+}
+
+.pos-card .pos-qr-preview {
+  min-height: 220px;
+}
+
+/* Checkout action */
+
+.pos-card .pos-record-button {
+  grid-column: 1 / -1;
+
+  min-height: 56px;
+
+  font-size: var(--font-size-body-large);
+  font-weight: var(--font-weight-bold);
+
+  touch-action: manipulation;
+}
+
+/* Transaction queue and receipts */
+
+.pos-card .pos-ledger-layout {
+  margin-top: var(--space-6);
+}
+
+.pos-card .pos-status-pending,
+.pos-card .pos-status-rejected,
+.pos-card .pos-status-synced,
+.pos-card .pos-status-dismissed {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+
+  padding: 4px 8px;
+
+  background: var(--color-surface-elevated);
+  border-radius: 4px;
+  border-left: 3px solid var(--color-border-interactive);
+
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.pos-card .pos-status-pending {
+  border-left-color: var(--color-status-elevated);
+}
+
+.pos-card .pos-status-rejected {
+  border-left-color: var(--color-status-bottleneck);
+}
+
+.pos-card .pos-status-synced {
+  border-left-color: var(--color-status-normal);
+}
+
+.pos-card .pos-transaction-list
+.pos-rejected-transaction {
+  border: 1px solid var(--color-status-bottleneck);
+}
+
+.pos-card .pos-transaction-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.pos-card .pos-transaction-actions button {
+  min-width: 0;
+  padding: 10px;
+}
+
+.pos-card .pos-history {
+  margin-top: var(--space-6);
+}
+
+.pos-card .pos-history-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+
+  padding: var(--space-4);
+
+  background: var(--color-surface-panel);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.pos-card .pos-history-summary strong {
+  font-size: var(--font-size-h2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-card .pos-receipt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Feedback and storage information */
+
+.pos-card .pos-feedback {
+  max-width: none;
+}
+
+.pos-card .pos-feedback[data-kind="success"] {
+  border-left-color: var(--color-status-normal);
+}
+
+.pos-card .pos-feedback[data-kind="warning"] {
+  border-left-color: var(--color-status-elevated);
+}
+
+.pos-card .pos-feedback[data-kind="error"] {
+  border-left-color: var(--color-status-bottleneck);
+}
+
+.pos-card .pos-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+
+  margin-top: var(--space-6);
+
+  color: var(--color-text-secondary);
+}
+
+.pos-card .pos-footer button {
+  width: auto;
+  max-width: 100%;
+}
+
+/* POS accessibility */
+
+.pos-card select:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.pos-card .pos-primary-button,
+.pos-card .pos-secondary-button,
+.pos-card .pos-product-button,
+.pos-card .pos-keypad-button,
+.pos-card .pos-keypad-clear {
+  min-height: var(--touch-target-min);
+}
+
+/* Tablet portrait and small screens */
+
+@media (max-width: 900px) {
+  .pos-card .pos-checkout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pos-card .pos-keypad-button {
+    min-height: 60px;
+  }
+
+  .pos-card .pos-product-button {
+    min-height: 68px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pos-card .pos-network-controls {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .pos-card .pos-network-controls .pos-mode {
+    width: 100%;
+  }
+
+  .pos-card .pos-terminal-panel,
+  .pos-card .pos-order-summary {
+    padding: var(--space-3);
+  }
+
+  .pos-card .pos-transaction-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pos-card .pos-footer button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-card button {
+    transition: none;
+  }
+}
+
+/* Checkout error feedback */
+
+.pos-card .pos-checkout-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+}
