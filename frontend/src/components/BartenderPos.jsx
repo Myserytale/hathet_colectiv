@@ -212,6 +212,7 @@ export default function BartenderPos() {
                 amount: value,
                 createdOfflineAt: now,
                 tokenNonce: token.nonce,
+                qrToken: token,
                 status: offline
                     ? "UNVERIFIED_OFFLINE"
                     : "PENDING_SYNC",
@@ -253,6 +254,7 @@ export default function BartenderPos() {
             creditWalletId: tx.creditWalletId,
             amount: tx.amount,
             createdOfflineAt: tx.createdOfflineAt,
+            qrToken: tx.qrToken, // backend re-verifies the signature before settling
         }));
 
         try {
