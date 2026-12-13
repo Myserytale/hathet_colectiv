@@ -16,21 +16,77 @@ jobs:
 
       - name: Build & Start PostgreSQL + Java 21 Backend + React Nginx Containers
         run: |
-          docker compose up -d --build
+          docker compose up -d --build --wait
           docker compose ps
 
-      - name: Wait for Backend Health Endpoint (/api/v1/health) & Frontend Nginx (:3000)
+      - name: Verify Backend Health (/api/v1/health) & Frontend Nginx (:3000)
         run: |
-          for i in {1..20}; do
+          curl -fsS http://localhost:8080/api/v1/health | grep -q '"storage":"postgresql"'
+          curl -fsS http://localhost:8080/api/v1/health
+          curl -fsS -I http://localhost:3000/
+
+      - name: Run Full E2E Smoke Test (API + 80k Simulator + PostgreSQL Ledger)
+        run: bash scripts/demo.sh smoke
+
+      - name: Verify Ledger Persistence Across Backend Restart & DB Invariants
+        run: |
+          BEFORE_COUNT="$(docker compose exec -T postgres psql -U pulsevenue -d pulsevenue -tAc 'SELECT COUNT(*) FROM ledger_entries;')"
+          docker compose restart backend
+          for i in $(seq 1 20); do
             if curl -fsS http://localhost:8080/api/v1/health | grep -q '"status":"UP"'; then
-              echo "Backend is UP!"
               break
             fi
             sleep 2
           done
-          curl -fsS http://localhost:8080/api/v1/health
-          curl -fsS -I http://localhost:3000/
+          curl -fsS http://localhost:8080/api/v1/health | grep -q '"storage":"postgresql"'
+          AFTER_COUNT="$(docker compose exec -T postgres psql -U pulsevenue -d pulsevenue -tAc 'SELECT COUNT(*) FROM ledger_entries;')"
+          test "$BEFORE_COUNT" = "$AFTER_COUNT"
+          RECON="$(docker compose exec -T postgres psql -U pulsevenue -d pulsevenue -tAc "SELECT net_drift || '|' || balance_drift || '|' || wallets_out_of_balance FROM v_ledger_reconciliation;")"
+          echo "Post-restart reconciliation: $RECON"
+          test "$RECON" = "0.00|0.00|0"
+          docker compose exec -T postgres psql -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f - < database/verify_db.sql
 
       - name: Tear Down Stack
         if: always()
         run: docker compose down -v
+
+  release-publish:
+    name: Publish GitHub Release Artifacts
+    needs: docker-e2e-delivery
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+          cache-dependency-path: backend/pom.xml
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Release Artifacts
+        run: |
+          (cd backend && mvn -B -q clean package)
+          (cd frontend && npm ci && npm run build && tar -czf pulsevenue-frontend-dist.tar.gz -C dist .)
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            backend/target/pulsevenue-backend.jar \
+            frontend/pulsevenue-frontend-dist.tar.gz \
+            --title "PulseVenue ${GITHUB_REF_NAME}" \
+            --generate-notes

@@ -1,115 +1,76 @@
 # Team Roles, PR Workflow & Implementation Plans (Java 21 + React + PostgreSQL)
 
-**Completed Foundation & Core Modules:** PM/DevOps (`ISS-01`), Software Architect (`ISS-03`), Business Analyst (`ISS-02`, `ISS-15`), UI Foundations (`ISS-07`), Backend Core & 80k Simulator (`ISS-05`, `ISS-10`, `ISS-11`, `ISS-12`, `ISS-19`), Frontend MVP (`ISS-06`, `ISS-13`, `ISS-14`), QA Suite & 80k Benchmark (`ISS-08`, `ISS-17`, `ISS-25`)  
-**Team Size:** 7 Members covering 9 Role Areas
+**Merged on `main`:** Database Phase 2 (`#49` / PR #53), Backend Phase 2 (`#46` / PR #55), Phase 1 Foundations (`ISS-01`..`ISS-03`, `ISS-05`..`ISS-08`, `ISS-10`..`ISS-15`, `ISS-17`, `ISS-19`, `ISS-25`)  
+**Team Size:** 7 Members covering 9 Role Areas (Consolidated Phase 2 Issues `#46`–`#52`)
 
 ---
 
 ## 1. Role Allocation Across the 7 Team Members
 
-| Member Slot | Primary Role | Secondary / Paired Role | Status | Directories Owned for Pull Requests |
+| Member Slot | Primary Role | Secondary / Paired Role | Phase 2 Issue & Status | Directories Owned for Pull Requests |
 | :--- | :--- | :--- | :---: | :--- |
-| **Member 1 (You)** | **Project Manager & DevOps** | **Software Architect** | ✅ **Done** | `.github/`, `docker-compose.yml`, `docs/pm/`, `docs/architecture/`, `scripts/` |
-| **Member 2** | **Backend Developer 1** | *(Crypto QR & Ledger Sync)* | ✅ **Done (`ISS-05`, `ISS-10`, `ISS-11`)** | `backend/src/main/java/com/pulsevenue/service/`, `PulseVenueApplication.java` |
-| **Member 3** | **Backend Developer 2** | *(H3 Telemetry & 80k Simulator)* | 🟢 **In Progress (`ISS-12`, `ISS-19` ✅)** | `backend/src/main/java/com/pulsevenue/simulator/`, `service/` |
-| **Member 4** | **Database Engineer** | *(PostgreSQL Schema & Views)* | 📋 Ready for PRs | `database/` |
-| **Member 5** | **Frontend Developer** | *(React Views, State & Offline POS)* | 🟢 **In Progress (`ISS-06`, `ISS-13`, `ISS-14` ✅)** | `frontend/src/components/`, `frontend/src/App.jsx` |
-| **Member 6** | **UI Designer** | **Business Analyst (BA)** | 🟢 **In Progress (`ISS-02`, `ISS-07`, `ISS-15` ✅)** | `docs/ui/`, `docs/ba/`, `frontend/src/styles.css` |
-| **Member 7** | **QA / Tester** | **Technical Writer** | 🟢 **In Progress (QA `ISS-08`, `ISS-17`, `ISS-25` ✅)** | `backend/src/test/`, `docs/qa/`, `docs/technical_writing/` |
+| **Member 1 (You)** | **Project Manager & DevOps** | **Software Architect** | 🟡 **`#52` In Progress** (`v1.0.0` tag pending `#47/#48/#50/#51`) | `.github/`, `backend/config/`, `backend/Dockerfile`, `docker-compose.yml`, `frontend/eslint.config.js`, `docs/pm/`, `docs/architecture/`, `scripts/` |
+| **Member 2** | **Backend Developer 1** | *(Crypto QR & Ledger Sync)* | ✅ **Done (`#46` / PR #55)** | `backend/src/main/java/com/pulsevenue/service/`, `store/`, `PulseVenueApplication.java` |
+| **Member 3** | **Backend Developer 2** | *(H3 Telemetry & 80k Simulator)* | ✅ **Done (`#46` / PR #55)** | `backend/src/main/java/com/pulsevenue/simulator/`, `service/`, `backend/pom.xml` |
+| **Member 4** | **Database Engineer** | *(PostgreSQL Schema & Views)* | ✅ **Done (`#49` / PR #53)** | `database/` |
+| **Member 5** | **Frontend Developer 1 & 2** | *(Attendee/Organizer & Offline POS)* | 📋 **Open (`#47`, `#48`)** | `frontend/src/components/`, `frontend/src/App.jsx` |
+| **Member 6** | **UI Designer** | **Business Analyst (BA)** | 📋 **Open (`#47` UX, `#51` RTM)** | `docs/ui/`, `docs/ba/`, `frontend/src/styles.css` |
+| **Member 7** | **QA / Tester** | **Technical Writer** | 📋 **Open (`#50`, `#51`)** | `backend/src/test/`, `docs/qa/`, `docs/technical_writing/`, `README.md` |
 
 ---
 
 ## 2. Git & Pull Request Workflow for the Team
 
-1. **Pick an Issue** from `docs/pm/ISSUES_BACKLOG.md` (or the GitHub Projects board).
-2. **Create a Feature Branch** named after the issue ID and role:
+1. **Pick an Open Phase 2 Issue** (`#47`, `#48`, `#50`, `#51`) from `docs/pm/ISSUES_BACKLOG.md` or GitHub Issues.
+2. **Create a Feature Branch** from up-to-date `main`:
    ```bash
-   git checkout -b feat/ISS-05-qr-crypto-service
+   git checkout main && git pull origin main
+   git checkout -b feat/ISS-XX-short-name
    ```
-3. **Implement only the scoped task** in your assigned directory.
-4. **Run local checks** before pushing:
-   - Backend (Java 21) & Repo Checks: `bash scripts/verify_skeleton.sh`
-   - Frontend (React): `cd frontend && npm run build`
-   - Full Docker Stack Demo: `bash scripts/demo.sh` (`bash scripts/demo.sh smoke` to verify endpoints)
-5. **Open a Pull Request** against `main` using `.github/PULL_REQUEST_TEMPLATE.md` and link `Closes #X`.
-6. **CI/CD Gate:** GitHub Actions (`.github/workflows/ci.yml`) automatically compiles Java 21, runs tests, validates SQL files, and builds the React frontend. At least 1 reviewer (PM/Architect) approves before merge.
+3. **Implement only the scoped task** in your assigned directory, following the REST contracts in `docs/architecture/ARCHITECTURE.md`.
+4. **Run local verification checks** before pushing:
+   - Full Backend Static Analysis (`Checkstyle` + `SpotBugs`), Maven Build, QA Suite (`17` tests), ESLint & Docs Check:
+     ```bash
+     bash scripts/verify_skeleton.sh
+     ```
+   - Frontend ESLint & Production Bundle:
+     ```bash
+     cd frontend && npm ci && npm run lint && npm run build
+     ```
+   - Full Docker Stack E2E + PostgreSQL Ledger Reconciliation (`v_ledger_reconciliation`):
+     ```bash
+     bash scripts/demo.sh up && bash scripts/demo.sh smoke && bash scripts/demo.sh down
+     ```
+5. **Open a Pull Request** against `main` using `.github/PULL_REQUEST_TEMPLATE.md` and link `Closes #XX`.
+6. **CI/CD Gate:** GitHub Actions (`.github/workflows/ci.yml`) runs Maven `package` + Checkstyle + SpotBugs + `PulseVenueTest`, Frontend `npm run lint` + `npm run build`, PostgreSQL `schema.sql` / `seed.sql` / `verify_db.sql`, and `scripts/verify_skeleton.sh`. On `main` and `v*.*.*` tags, `.github/workflows/cd.yml` executes the full Docker Compose E2E smoke + backend restart persistence check.
 
 ---
 
-## 3. Implementation Plan for Each Teammate Role
+## 3. Implementation Status & Remaining Plans by Role
 
-### Role A: Backend Developers (Java 21)
-- **What the Architect already provided:**
-  - `backend/pom.xml` (Java 21 Maven configuration; current MVP server uses zero-dependency `com.sun.net.httpserver.HttpServer`)
-  - `backend/src/main/java/com/pulsevenue/model/Models.java` (Frozen Java 21 `record` DTOs matching the REST API contract in `docs/architecture/ARCHITECTURE.md`)
-  - `backend/src/main/java/com/pulsevenue/service/PulseVenueService.java`
-- **PR Implementation Plan:**
-  - ✅ **PR 1 (`ISS-05` — Done):** Implemented `generateQrToken()` and `verifyQrTokenOffline()` using `javax.crypto.Mac` (`HmacSHA256`) and constant-time signature comparison (`MessageDigest.isEqual`).
-  - ✅ **PR 2 (`ISS-10` & `ISS-11` — Done):** Implemented `syncOfflineBatch()` with idempotency check (`idempotencyKey`) and exposed REST endpoints (`/api/v1/health`, `/api/v1/state`, `/api/v1/qr/generate`, `/api/v1/qr/verify-offline`, `/api/v1/transactions/sync`, `/api/v1/telemetry/simulate-tick`).
-  - ✅ **PR 3 (`ISS-12` — Done):** Implemented `updateZoneTelemetry()` in `PulseVenueService` to flag congested zones (`occupancyRatio >= 0.85`, currently tagged `CONGESTED` in memory / `BOTTLENECK` in schema) and create a 20% `FlashDiscount` for the nearest `NORMAL` bar.
-  - 🟢 **PR 4 (`ISS-19` ✅ & `ISS-24` 📋):** Implemented the 80,000-agent tick simulator (`CrowdSimulator.java` + `SimulatorTest.java`); remaining stretch task is `com.uber:h3` coordinate indexing (`ISS-24`).
+### Role A: Backend Developers (Java 21) — `#46` ✅ Merged (`PR #55`)
+- Completed `Store`, `JdbcStore` (PostgreSQL 16 ACID settlement), and `InMemoryStore` (test fallback).
+- Resolved `ADR-001` (`Locale.US` dot decimals + Node/WebCrypto golden vector `B-01`), replaced regex JSON parsing with Jackson 2.18, added CORS preflight + `400`/`404`/`405`/`409`/`413`/`500` error handling, and added `/api/v1/wallets/topup`, `/api/v1/telemetry/gps` (`com.uber:h3` 4.5.1), and `/api/v1/simulator/run-wave` (80k Java 21 virtual threads).
 
----
+### Role B: Database Engineer (PostgreSQL 16) — `#49` ✅ Merged (`PR #53`)
+- Completed `database/schema.sql`, `database/seed.sql` (9 wallets including `w_organizer` treasury, 6 resolution-10 H3 zones), 7 indexes (`idx_ledger_debit_created`, `idx_ledger_credit_created`, `idx_ledger_pos_synced`, `idx_ledger_synced`, `idx_zones_h3_index`, `idx_zones_status`, `idx_discounts_active_target`), reconciliation views (`v_wallet_reconciliation`, `v_ledger_reconciliation`, `v_zone_occupancy`), `database/verify_db.sql` (13 checks), and `database/ER_DIAGRAM.md` with 200k-row `EXPLAIN ANALYZE` plans.
 
-### Role B: Database Engineer (PostgreSQL / SQL)
-- **What the Architect already provided:**
-  - `docker-compose.yml` with PostgreSQL 16 service container
-  - `database/schema.sql` and `database/seed.sql` starter skeletons
-  - `database/ER_DIAGRAM.md` template
-- **PR Implementation Plan:**
-  - **PR 1 (`ISS-04` — Open):** Complete `database/schema.sql` (`wallets`, `ledger_entries` with `UNIQUE(idempotency_key)` and `CHECK (amount > 0)`, `zones`, `flash_discounts`) and `database/seed.sql`, plus complete the Mermaid ER diagram in `database/ER_DIAGRAM.md`.
-  - ✅ **PR 2 (`ISS-10` — Done in Service Layer):** Double-entry batch settlement and idempotency verification implemented in `PulseVenueService.syncOfflineBatch()`.
-  - **PR 3 (`ISS-21` — Open):** Add composite indexes (`idx_ledger_debit_created`, `idx_zones_status`) and a SQL view `v_ledger_reconciliation` verifying `SUM(debits) == SUM(credits)`.
+### Role C: Frontend Developers (React 18 + Vite) — `#47` & `#48` 📋 Open
+- **Phase 1 MVP Done:** `AttendeeWallet.jsx`, `BartenderPos.jsx`, and `OrganizerDashboard.jsx` are wired into the 3-tab shell (`App.jsx`) with `QRCodeSVG`.
+- **Remaining in `#47` (Frontend 1 & UI):** Multi-wallet selector + top-up UI + live flash promo banner on Attendee tab, 6-zone Organizer grid + `POST /api/v1/simulator/run-wave` trigger, responsive & WCAG contrast polish.
+- **Remaining in `#48` (Frontend 2 POS):** Browser `SubtleCrypto` offline HMAC-SHA256 verification matching `ADR-001`, camera QR scanner + manual paste fallback, quick keypad, resilient partial-rejection batch sync handling.
 
----
+### Role D & E: UI Designer & Business Analyst — `#47` & `#51` 📋 Open
+- **Done:** `FR-01`..`FR-10`, `NFR-01`..`NFR-05`, UML Use Case & Activity diagrams (`docs/ba/REQUIREMENTS_AND_USE_CASES.md`), and Design Foundations (`docs/ui/ISS-07_DESIGN_FOUNDATIONS.md`).
+- **Remaining:** Complete Requirements Traceability Matrix in `docs/ba/REQUIREMENTS_AND_USE_CASES.md` (`#51`) and final responsive/contrast audit (`#47`).
 
-### Role C: Frontend Developer (React 18 + Vite)
-- **What the Architect already provided:**
-  - `frontend/package.json`, `frontend/vite.config.js` (proxying `/api` to `http://localhost:8080`), `frontend/index.html`, `frontend/src/main.jsx`, and skeletal `frontend/src/App.jsx` with the 3 tab shells.
-- **PR Implementation Plan:**
-  - ✅ **PR 1 (`ISS-06` — Done):** Built the `AttendeeWallet` component displaying wallet balance, rotating QR token payload, countdown timer, and active flash discount banner.
-  - ✅ **PR 2 (`ISS-13` — Done):** Built the `BartenderPos` component with an **Online / Offline toggle**, local QR verification, `localStorage` queue (`pulsevenue_pending_txs`), and "Sync Batch to Cloud Ledger" button.
-  - 🟢 **PR 3 (`ISS-14` ✅ & `ISS-22` 📋):** Built the `OrganizerDashboard` component displaying H3 zone occupancy cards, bottleneck badges, and the "Run 80,000-Agent Simulation Tick" trigger button; remaining task is visual QR matrix SVG polish (`ISS-22`).
+### Role F: QA / Tester — `#50` 📋 Open
+- **Done:** `TC-01`..`TC-10` + `B-01`..`B-06` (`17/17` passing in `PulseVenueTest.java`).
+- **Remaining in `#50`:** Full-stack HTTP + PostgreSQL persistence tests, frontend component/E2E tests, and updated Phase 2 QA report in `docs/qa/TEST_PLAN.md`.
 
----
+### Role G: Technical Writer — `#51` 📋 Open
+- **Remaining in `#51`:** Update `docs/technical_writing/USER_AND_API_GUIDE.md` and `README.md` with verified Phase 2 setup/env vars/`curl` examples, persona user manuals with screenshots, 5-minute defense script, and `v1.0.0` release notes.
 
-### Role D: UI Designer
-- **What the Architect already provided:**
-  - `docs/ui/UI_DESIGN_SPEC.md` starter template and `frontend/src/styles.css` base CSS variables.
-- **PR Implementation Plan:**
-  - ✅ **PR 1 (`ISS-07` — Done):** Completed the color token table, typography scale, WCAG contrast checks in `docs/ui/ISS-07_DESIGN_FOUNDATIONS.md`, SVG brand logos, and 3-tab dark theme layout in `frontend/src/styles.css`.
-  - **PR 2 (`ISS-16` — Open):** Style high-contrast status badges (`NORMAL` Green, `ELEVATED` Amber, `BOTTLENECK` Pulsing Red, and `OFFLINE POS MODE` banner), H3 heatmap cards, and POS keypad in `frontend/src/styles.css`.
-  - **PR 3 (`ISS-26` — Open):** Mobile responsiveness (`<480px` phone vs `1024px` tablet) and final accessibility contrast audit.
-
----
-
-### Role E: Business Analyst (BA)
-- **What the Architect already provided:**
-  - `docs/ba/REQUIREMENTS_AND_USE_CASES.md` structured template.
-- **PR Implementation Plan:**
-  - ✅ **PR 1 (`ISS-02` — Done):** Detailed Functional Requirements (`FR-01`..`FR-10`), Non-Functional Requirements (`NFR-01`..`NFR-05`), user stories with acceptance criteria, and the UML **Use Case Diagram** in `docs/ba/REQUIREMENTS_AND_USE_CASES.md`.
-  - ✅ **PR 2 (`ISS-15` — Done):** Created UML **Activity Diagrams** (with swimlanes) for:
-    1. Offline QR Generation -> POS Local Verification -> Deferred Batch Sync
-    2. GPS Telemetry -> H3 Bottleneck Detection -> Geofenced Flash Discount
-  - **PR 3 (`ISS-26` — Open):** Complete the Requirements Traceability Matrix mapping every `FR-xx` to its Java/React file and QA test case.
-
----
-
-### Role F: QA / Tester
-- **What the Architect already provided:**
-  - `.github/workflows/ci.yml` automated pipeline
-  - `docs/qa/TEST_PLAN.md` template and skeletal test class `backend/src/test/java/com/pulsevenue/PulseVenueTest.java`
-- **PR Implementation Plan:**
-  - ✅ **PR 1 (`ISS-08` — Done):** Defined formal test cases (`TC-01`..`TC-10`) in `docs/qa/TEST_PLAN.md` and implemented unit tests for valid QR generation and offline verification (`QrCryptoUnitTests.java`).
-  - ✅ **PR 2 (`ISS-17` — Done):** Implemented negative/security unit & integration tests in `SecurityAndSyncTests.java`: tampered QR balance (signature mismatch), expired QR token, insufficient offline balance, and duplicate `idempotencyKey` batch replay.
-  - ✅ **PR 3 (`ISS-25` — Done):** Executed the 80,000-agent stress test benchmark (`SimulatorBenchmarkTests.java`), verified `<2000ms` tick execution time with 0 RON drift, and documented the QA test report in `docs/qa/TEST_PLAN.md`.
-
----
-
-### Role G: Technical Writer
-- **What the Architect already provided:**
-  - Root `README.md` overview, `scripts/demo.sh` Docker runner, and `docs/technical_writing/USER_AND_API_GUIDE.md` setup/API baseline.
-- **PR Implementation Plan:**
-  - **PR 1 (`ISS-09` — Open):** Finalize developer setup notes and `curl` reference examples in `docs/technical_writing/USER_AND_API_GUIDE.md` and `README.md`.
-  - **PR 2 (`ISS-23` — Open):** Write step-by-step User Manuals with UI screenshots for the 3 personas (Attendee, Bartender POS, Event Organizer).
-  - **PR 3 (`ISS-27` — Open):** Write the final 5-minute live demo script and release notes for the project defense.
+### Role H: PM / DevOps / Software Architect — `#52` 🟡 PR Ready (`v1.0.0` tag pending `#47/#48/#50/#51`)
+- Configured Checkstyle + SpotBugs (`backend/pom.xml`, `backend/config/`), Frontend ESLint (`frontend/eslint.config.js`), non-root glibc `backend/Dockerfile`, `docker-compose.yml` (`pgdata` volume + `PULSEVENUE_HMAC_SECRET`), `scripts/verify_skeleton.sh`, `scripts/demo.sh`, CI/CD workflows (`.github/workflows/ci.yml`, `cd.yml`, `seed_issues.yml`), and `docs/architecture/ARCHITECTURE.md` (`ADR-004`, Cloud Architecture diagram, Phase 2 REST contracts).
+- **Final Release Gate:** Tag `v1.0.0` once `#47`, `#48`, `#50`, and `#51` are merged and CI/CD is green.
