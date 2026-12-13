@@ -1,4 +1,4 @@
-# Multi-stage Dockerfile for PulseVenue Java 21 Backend (Owner: DevOps - ISS-01)
+# Multi-stage Dockerfile for PulseVenue Java 21 Backend (Owner: DevOps - #52 / Phase 2)
 FROM maven:3.9-eclipse-temurin-21 AS builder
 WORKDIR /app/backend
 
@@ -9,9 +9,12 @@ COPY src ./src
 RUN mvn -B -q package
 
 # glibc-based JRE: h3-java ships native libraries built against glibc (not Alpine/musl).
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre AS runtime
 WORKDIR /app
-COPY --from=builder /app/backend/target/pulsevenue-backend.jar ./app.jar
+
+RUN groupadd --system pulsevenue && useradd --system --gid pulsevenue pulsevenue
+COPY --from=builder --chown=pulsevenue:pulsevenue /app/backend/target/pulsevenue-backend.jar ./app.jar
+USER pulsevenue
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

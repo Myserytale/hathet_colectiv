@@ -8,8 +8,11 @@ on:
 
 jobs:
   backend-java21:
-    name: Backend (Java 21 Build & QA Suite)
+    name: Backend (Java 21 Build, Static Analysis & QA Suite)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -20,12 +23,16 @@ jobs:
           java-version: "21"
           distribution: "temurin"
           cache: "maven"
+          cache-dependency-path: backend/pom.xml
 
-      - name: Build with Maven & Run QA Test Suite
-        working-directory: backend
-        run: |
-          mvn -B -q package
-          java -cp target/pulsevenue-backend.jar:target/test-classes com.pulsevenue.PulseVenueTest
+      - name: Build Shaded Backend JAR (Maven)
+        run: mvn -B -q clean package
+
+      - name: Java Static Code Analysis (Checkstyle & SpotBugs)
+        run: mvn -B checkstyle:check spotbugs:check
+
+      - name: Run QA & Phase 2 Backend Test Suite
+        run: java -cp target/pulsevenue-backend.jar:target/test-classes com.pulsevenue.PulseVenueTest
 
       - name: Upload Backend JAR Artifact
         uses: actions/upload-artifact@v4
@@ -34,7 +41,7 @@ jobs:
           path: backend/target/pulsevenue-backend.jar
 
   frontend-react:
-    name: Frontend (React 18 + Vite Build)
+    name: Frontend (React 18 ESLint & Vite Build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,11 +54,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Install Dependencies & Build Production Bundle
-        run: |
-          npm install
-          npm run build
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Frontend Static Code Analysis (ESLint)
+        run: npm run lint
+
+      - name: Build Production Bundle
+        run: npm run build
 
       - name: Upload Frontend Build Artifact
         uses: actions/upload-artifact@v4
@@ -60,7 +73,7 @@ jobs:
           path: frontend/dist
 
   database-postgres:
-    name: Database (PostgreSQL 16 Live Schema & Seed Test)
+    name: Database (PostgreSQL 16 Live Schema, Seed & Invariant Checks)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -80,7 +93,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Apply schema.sql & seed.sql to Live PostgreSQL 16
+      - name: Apply schema.sql, verify idempotency & run verify_db.sql
         env:
           PGPASSWORD: pulsevenue_ci_pass
         run: |
@@ -89,10 +102,10 @@ jobs:
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/schema.sql
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/seed.sql
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/verify_db.sql
-          psql -h localhost -U pulsevenue -d pulsevenue -c "SELECT wallet_id, balance, currency FROM wallets;"
+          psql -h localhost -U pulsevenue -d pulsevenue -c "SELECT wallet_id, balance, currency FROM wallets ORDER BY wallet_id;"
 
   docs-and-governance:
-    name: Architecture & Role Docs Integrity Check
+    name: Architecture, Static Analysis & Governance Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -104,6 +117,18 @@ jobs:
           java-version: "21"
           distribution: "temurin"
           cache: "maven"
+          cache-dependency-path: backend/pom.xml
 
-      - name: Run Full Skeleton Verification Script
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies for Full Verification
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Full Verification Script
         run: bash scripts/verify_skeleton.sh

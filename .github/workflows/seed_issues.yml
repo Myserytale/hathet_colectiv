@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   seed-role-issues:
-    name: Create Role Backlog Issues (ISS-02..ISS-25)
+    name: Sync Consolidated Phase 2 Role Issues (#46..#52)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository

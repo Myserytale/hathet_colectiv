@@ -12,6 +12,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
+      - pgdata:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
@@ -33,6 +34,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/pulsevenue
       SPRING_DATASOURCE_USERNAME: pulsevenue
       SPRING_DATASOURCE_PASSWORD: pulsevenue_dev_pass
+      PULSEVENUE_HMAC_SECRET: ${PULSEVENUE_HMAC_SECRET:-pulsevenue-offline-signing-secret-2026}
     ports:
       - "8080:8080"
     healthcheck:
@@ -40,7 +42,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
-      start_period: 5s
+      start_period: 10s
 
   frontend:
     build:
@@ -59,3 +61,6 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
+
+volumes:
+  pgdata:
