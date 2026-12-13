@@ -1,9 +1,10 @@
 package com.pulsevenue.model;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * Barebone Java 21 domain models for PulseVenue.
+ * Java 21 domain models for PulseVenue (serialized to JSON as-is by Jackson).
  * Owner Roles: Software Architect, Backend Developer, Database Engineer.
  */
 public final class Models {
@@ -85,5 +86,23 @@ public final class Models {
             String promoMessage,
             boolean active,
             long createdAt
+    ) {}
+
+    public record GpsPoint(double lat, double lng) {}
+
+    public record GpsIngestResult(
+            int mappedPoints,
+            int unmappedPoints,
+            Map<String, Integer> zoneCounts,
+            List<FlashDiscount> activeDiscounts
+    ) {}
+
+    /** GET /api/v1/state contract (docs/architecture/ARCHITECTURE.md). */
+    public record VenueState(
+            List<Wallet> wallets,
+            List<LedgerEntry> recentLedger,
+            List<H3Zone> zones,
+            List<FlashDiscount> activeDiscounts,
+            long totalAttendeesTracked
     ) {}
 }

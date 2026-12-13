@@ -24,7 +24,7 @@ public final class SecurityAndSyncTests {
         runTest("TC-03", "Reject expired QR token (checkTimestamp > expiresAt)",      SecurityAndSyncTests::testExpiredQrTokenRejected);
         runTest("TC-05", "Double-entry batch sync conserves total wallet balance",     SecurityAndSyncTests::testDoubleEntryBalanceConservation);
         runTest("TC-06", "Duplicate offline batch sync skipped via idempotencyKey",   SecurityAndSyncTests::testDuplicateBatchSyncIdempotency);
-        runTest("TC-07", "Zone >= 85% occupancy triggers CONGESTED & 20% promo",     SecurityAndSyncTests::testBottleneckAndFlashDiscountTrigger);
+        runTest("TC-07", "Zone >= 85% occupancy triggers BOTTLENECK & 20% promo",    SecurityAndSyncTests::testBottleneckAndFlashDiscountTrigger);
         runTest("TC-10", "Blank idempotencyKey is rejected without touching balances", SecurityAndSyncTests::testBlankIdempotencyKeyRejected);
     }
 
@@ -124,7 +124,7 @@ public final class SecurityAndSyncTests {
     }
 
     /**
-     * TC-07: When a zone's occupancy reaches 85%, it must be marked CONGESTED and a 20% FlashDiscount
+     * TC-07: When a zone's occupancy reaches 85%, it must be marked BOTTLENECK and a 20% FlashDiscount
      * must be generated targeting the least-occupied NORMAL bar zone.
      */
     private static void testBottleneckAndFlashDiscountTrigger() {
@@ -140,8 +140,8 @@ public final class SecurityAndSyncTests {
 
         // Exactly 85% at Main Stage + 86.7% at North Bar → Z_BAR_SOUTH (24.4%) is relief target
         List<FlashDiscount> discounts = service.updateZoneTelemetry(Map.of(
-                "Z_STAGE_MAIN", 38250,  // 85.0% → CONGESTED
-                "Z_BAR_NORTH",  13000,  // 86.7% → CONGESTED
+                "Z_STAGE_MAIN", 38250,  // 85.0% → BOTTLENECK
+                "Z_BAR_NORTH",  13000,  // 86.7% → BOTTLENECK
                 "Z_BAR_SOUTH",   4400   // 24.4% → NORMAL (relief bar)
         ), BASE_TIME + 5);
 
@@ -154,7 +154,7 @@ public final class SecurityAndSyncTests {
         H3Zone stageZone = service.getZones().stream()
                 .filter(z -> "Z_STAGE_MAIN".equals(z.zoneId()))
                 .findFirst().orElseThrow();
-        assertEquals("CONGESTED", stageZone.status(), "Zone at >= 85% must be marked CONGESTED");
+        assertEquals("BOTTLENECK", stageZone.status(), "Zone at >= 85% must be marked BOTTLENECK");
     }
 
     /**

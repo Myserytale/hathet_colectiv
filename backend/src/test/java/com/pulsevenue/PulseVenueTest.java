@@ -2,6 +2,7 @@ package com.pulsevenue;
 
 import com.pulsevenue.model.Models.QrToken;
 import com.pulsevenue.service.PulseVenueService;
+import com.pulsevenue.tests.BackendPhase2Tests;
 import com.pulsevenue.tests.QrCryptoUnitTests;
 import com.pulsevenue.tests.SecurityAndSyncTests;
 import com.pulsevenue.tests.SimulatorBenchmarkTests;
@@ -46,6 +47,9 @@ public class PulseVenueTest {
 
         // ISS-25 — TC-08
         SimulatorBenchmarkTests.runAll();
+
+        // #46 — Phase 2 backend
+        BackendPhase2Tests.runAll();
 
         // --- Summary ---
         int passed = TestAssert.getPassedCount();
