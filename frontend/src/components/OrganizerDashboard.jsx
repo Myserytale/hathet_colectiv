@@ -1,232 +1,301 @@
-import { useState } from "react";
-
-const initialZones = [
-  {
-    id: "8a2a1072b59ffff",
-    name: "Main Stage Arena",
-    capacity: 45000,
-    count: 28500,
-  },
-  {
-    id: "8a2a1072b51ffff",
-    name: "North Main Bar",
-    capacity: 15000,
-    count: 11800,
-  },
-  {
-    id: "8a2a1072b12ffff",
-    name: "Alchemy Bar",
-    capacity: 18000,
-    count: 4400,
-  },
-];
+import { useCallback, useEffect, useState } from "react";
+import { pulseVenueClient } from "../api/pulseVenueClient";
 
 export default function OrganizerDashboard() {
-  const [zones, setZones] = useState(initialZones);
-  const [discounts, setDiscounts] = useState([]);
+  const [state, setState] = useState(null);
+  const [agentCount, setAgentCount] = useState(80000);
+  const [surgeZone, setSurgeZone] = useState("");
+  const [zoneCounts, setZoneCounts] = useState({});
+  const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [simulated, setSimulated] = useState(false);
-  const [northBarCount, setNorthBarCount] = useState(11800);
+  const [connectionError, setConnectionError] = useState("");
 
-  function getOccupancy(zone) {
-    return (zone.count / zone.capacity) * 100;
-  }
+  const zones = state?.zones || [];
+  const discounts = (state?.activeDiscounts || []).filter(
+    discount => discount.active
+  );
+  const ledger = state?.recentLedger || [];
 
-  function getStatus(occupancy) {
-    if (occupancy >= 85) return "BOTTLENECK";
-    if (occupancy >= 70) return "ELEVATED";
-    return "NORMAL";
-  }
+  const loadState = useCallback(async () => {
+    try {
+      const data = await pulseVenueClient.getState();
+      setState(data);
+      setConnectionError("");
+    } catch (err) {
+      setConnectionError(err.message);
+    }
+  }, []);
 
-  async function simulateCongestion() {
+  useEffect(() => {
+    loadState();
+
+    const interval = setInterval(loadState, 5000);
+
+    return () => clearInterval(interval);
+  }, [loadState]);
+
+  async function runSimulation() {
     setLoading(true);
     setError("");
 
-    const updatedZones = [
-        { ...initialZones[0], count: 28500 },
-        { ...initialZones[1], count: northBarCount },
-        { ...initialZones[2], count: 4400 },
-    ];
-
-    const zoneCounts = Object.fromEntries(
-      updatedZones.map((zone) => [zone.id, zone.count])
-    );
-
     try {
-      const response = await fetch("/api/v1/telemetry/simulate-tick", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ zoneCounts }),
-      });
+      const data = await pulseVenueClient.runWave(
+        agentCount,
+        surgeZone || null
+      );
 
-      if (!response.ok) {
-        throw new Error("Failed to simulate crowd congestion.");
-      }
+      setReport(data.report);
+      setZoneCounts({});
 
-      const data = await response.json();
-
-      if (data.status !== "processed") {
-        throw new Error("Unexpected response from backend.");
-      }
-
-      setZones(updatedZones);
-      setDiscounts(data.discounts || []);
-      setSimulated(true);
+      await loadState();
     } catch (err) {
-      setError(err.message || "Connection error.");
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   }
 
-    async function resetSimulation() {
-        setLoading(true);
-        setError("");
+  async function updateTelemetry() {
+    setLoading(true);
+    setError("");
 
-        try {
-            const zoneCounts = Object.fromEntries(
-            initialZones.map((zone) => [zone.id, zone.count])
-            );
+    try {
+      await pulseVenueClient.simulateTick(zoneCounts);
 
-            const response = await fetch("/api/v1/telemetry/simulate-tick", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ zoneCounts }),
-            });
+      setZoneCounts({});
 
-            if (!response.ok) {
-            throw new Error("Failed to reset simulation.");
-            }
-
-            const data = await response.json();
-
-            if (data.status !== "processed" || data.activeDiscountsCount !== 0) {
-            throw new Error("Simulation reset was not confirmed.");
-            }
-
-            setZones(initialZones);
-            setNorthBarCount(11800);
-            setDiscounts([]);
-            setSimulated(false);
-        } catch (err) {
-            setError(err.message || "Connection error.");
-        } finally {
-            setLoading(false);
-        }
+      await loadState();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
+  }
+
+  const bottlenecks = zones.filter(
+    zone => zone.status === "BOTTLENECK"
+  ).length;
+
+  const statusIcons = {
+    NORMAL: "✓",
+    ELEVATED: "!",
+    BOTTLENECK: "⚠"
+  };
 
   return (
     <section className="card organizer-dashboard">
       <h2>Organizer Dashboard</h2>
 
-      <p>
-        Monitor crowd occupancy and detect congestion across the venue.
-      </p>
+      <p>Live venue occupancy and crowd management.</p>
 
-      <h3>Crowd Monitoring</h3>
+      {connectionError && (
+        <p role="alert">
+          Connection unavailable: {connectionError}
+        </p>
+      )}
 
-      <div className="organizer-grid">
-        {zones.map((zone) => {
-          const occupancy = getOccupancy(zone);
-          const status = getStatus(occupancy);
+      <div className="organizer-kpis">
+        <div>
+          <span>Tracked attendees</span>
+          <strong>
+            {(state?.totalAttendeesTracked || 0).toLocaleString()}
+          </strong>
+        </div>
 
-          return (
-            <div
-            className={`organizer-zone organizer-zone--${status.toLowerCase()}`}
-            key={zone.id}
-            >
-            <h3>{zone.name}</h3>
+        <div>
+          <span>Bottlenecks</span>
+          <strong>{bottlenecks}</strong>
+        </div>
 
-              <p>
-                {zone.count.toLocaleString("en-US")} /{" "}
-                {zone.capacity.toLocaleString("en-US")} attendees
-              </p>
-
-              <p className="type-kpi">
-                {occupancy.toFixed(1)}%
-              </p>
-
-              <p>
-                Status: <strong>{status}</strong>
-              </p>
-
-              <progress
-                value={zone.count}
-                max={zone.capacity}
-                aria-label={`${zone.name} occupancy`}
-              />
-            </div>
-          );
-        })}
+        <div>
+          <span>Active discounts</span>
+          <strong>{discounts.length}</strong>
+        </div>
       </div>
 
+      <h3>80,000-Agent Crowd Simulator</h3>
+
       <div className="organizer-simulation-controls">
-        <label htmlFor="north-bar-count">
-            North Main Bar — Simulated Attendance
+        <label htmlFor="agent-count">
+          Number of attendees
         </label>
 
-        <p>
-            <strong>{northBarCount.toLocaleString("en-US")}</strong> / 15,000
-            attendees ({((northBarCount / 15000) * 100).toFixed(1)}%)
-        </p>
-
-        <input
-            id="north-bar-count"
-            type="range"
-            min="0"
-            max="15000"
-            step="100"
-            value={northBarCount}
-            onChange={(event) => setNorthBarCount(Number(event.target.value))}
-            disabled={loading}
-        />
-
-        <p>
-            Congestion threshold: 85%. Click Simulate to process the
-            selected attendance.
-        </p>
-       </div>
-      <button
-        type="button"
-        className="wallet-generate-button"
-        onClick={simulateCongestion}
-        disabled={loading}
-      >
-        {loading ? "Simulating..." : "Simulate Crowd Congestion"}
-      </button>
-
-      <button
-        type="button"
-        className="organizer-reset-button"
-        onClick={resetSimulation}
-        disabled={loading}
+        <select
+          id="agent-count"
+          value={agentCount}
+          disabled={loading}
+          onChange={event => setAgentCount(Number(event.target.value))}
         >
-        Reset Simulation
-      </button>
+          <option value={8000}>8,000 attendees</option>
+          <option value={80000}>80,000 attendees</option>
+        </select>
 
-      {error && <p role="alert">{error}</p>}
+        <label htmlFor="surge-zone">
+          Surge zone
+        </label>
 
-      {simulated && (
-        <div role="status">
-          <h3>Simulation Results</h3>
+        <select
+          id="surge-zone"
+          value={surgeZone}
+          disabled={loading}
+          onChange={event => setSurgeZone(event.target.value)}
+        >
+          <option value="">None — distributed crowd</option>
 
-          {discounts.length > 0 ? (
-            discounts.map((discount) => (
-              <div key={discount.discountId}>
-                <h3>Flash Discount: {discount.discountPercent}% OFF</h3>
-                <p>{discount.promoMessage}</p>
-              </div>
-            ))
-          ) : (
-            <p>No flash discounts generated.</p>
-          )}
+          {zones.map(zone => (
+            <option key={zone.zoneId} value={zone.zoneId}>
+              {zone.name}
+            </option>
+          ))}
+        </select>
+
+        <button
+          className="wallet-generate-button"
+          onClick={runSimulation}
+          disabled={loading || !state || !!connectionError}
+        >
+          {loading
+            ? "Processing..."
+            : `Run ${agentCount.toLocaleString()}-Agent Wave`}
+        </button>
+      </div>
+
+      {report && (
+        <div className="organizer-report">
+          <h3>Simulation Report</h3>
+
+          <p>Wave: {report.tickNumber}</p>
+
+          <p>
+            Simulated attendees:{" "}
+            {report.totalAgentsSimulated.toLocaleString()}
+          </p>
+
+          <p>Execution time: {report.elapsedMillis} ms</p>
+
+          <p>
+            Bottlenecks triggered:{" "}
+            {report.bottlenecksTriggered.length}
+          </p>
+
+          <p>Active discounts: {report.activeDiscountsCount}</p>
+
+          <p>
+            Synced transactions:{" "}
+            {report.sampleBatchTransactionsSynced}
+          </p>
         </div>
       )}
+
+      <h3>Live H3 Zones</h3>
+
+      <div className="organizer-grid">
+        {zones.map(zone => (
+          <div
+            key={zone.zoneId}
+            className={`organizer-zone organizer-zone--${zone.status.toLowerCase()}`}
+          >
+            <h3>{zone.name}</h3>
+
+            <code className="h3-index">{zone.h3Index}</code>
+
+            <p className="type-kpi">
+              {(zone.occupancyRatio * 100).toFixed(1)}%
+            </p>
+
+            <p>
+              {zone.currentCount.toLocaleString()} /{" "}
+              {zone.capacity.toLocaleString()} attendees
+            </p>
+
+            <span className={`venue-status venue-status--${zone.status.toLowerCase()}`}>
+              {statusIcons[zone.status]} {zone.status}
+            </span>
+
+            <progress
+              value={Math.min(zone.currentCount, zone.capacity)}
+              max={zone.capacity}
+              aria-label={`${zone.name} occupancy`}
+            />
+
+            <label htmlFor={`count-${zone.zoneId}`}>
+              Simulated headcount
+            </label>
+
+            <input
+              id={`count-${zone.zoneId}`}
+              type="number"
+              min="0"
+              step="1"
+              value={zoneCounts[zone.zoneId] ?? zone.currentCount}
+              disabled={loading}
+              onChange={event => {
+                const count = Number(event.target.value);
+
+                if (Number.isInteger(count) && count >= 0) {
+                  setZoneCounts(previous => ({
+                    ...previous,
+                    [zone.zoneId]: count
+                  }));
+                }
+              }}
+            />
+          </div>
+        ))}
+      </div>
+
+      <button
+        className="wallet-generate-button"
+        onClick={updateTelemetry}
+        disabled={
+          loading ||
+          !!connectionError ||
+          Object.keys(zoneCounts).length === 0
+        }
+      >
+        Update Crowd Telemetry
+      </button>
+
+      <h3>Live Flash Discounts</h3>
+
+      {discounts.length > 0 ? (
+        discounts.map(discount => (
+          <div
+            key={discount.discountId}
+            className="wallet-discount"
+          >
+            <strong>{discount.discountPercent}% OFF</strong>
+            <p>{discount.promoMessage}</p>
+          </div>
+        ))
+      ) : (
+        <p>No active flash discounts.</p>
+      )}
+
+      <h3>Recent Ledger Transactions</h3>
+
+      {ledger.length > 0 ? (
+        ledger.slice(0, 10).map(transaction => (
+          <div
+            key={transaction.entryId}
+            className="wallet-transaction"
+          >
+            <span>
+              {transaction.debitWalletId} →{" "}
+              {transaction.creditWalletId}
+            </span>
+
+            <strong>
+              {transaction.amount.toFixed(2)} RON
+            </strong>
+          </div>
+        ))
+      ) : (
+        <p>No recent transactions.</p>
+      )}
+
+      {error && <p role="alert">{error}</p>}
     </section>
   );
 }
