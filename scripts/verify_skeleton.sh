@@ -18,7 +18,11 @@ else
   exit 1
 fi
 
-java -cp backend/target/pulsevenue-backend.jar:backend/target/test-classes com.pulsevenue.PulseVenueTest
+CP_SEP=":"
+case "$(uname -s 2>/dev/null || true)" in
+  MINGW*|MSYS*|CYGWIN*) CP_SEP=";" ;;
+esac
+java -cp "backend/target/pulsevenue-backend.jar${CP_SEP}backend/target/test-classes" com.pulsevenue.PulseVenueTest
 
 echo "=== 2. Checking React Frontend Files & ESLint ==="
 test -f frontend/package.json
@@ -27,9 +31,9 @@ test -f frontend/eslint.config.js
 test -f frontend/src/App.jsx
 test -f frontend/src/styles.css
 if [ -x frontend/node_modules/.bin/eslint ]; then
-  (cd frontend && npm run lint)
+  (cd frontend && npm run lint && npm test)
 else
-  echo "Note: frontend/node_modules not installed locally; skipping ESLint (runs in CI via npm ci && npm run lint)."
+  echo "Note: frontend/node_modules not installed locally; skipping ESLint & Vitest (runs in CI via npm ci && npm run lint && npm test)."
 fi
 
 echo "=== 3. Checking PostgreSQL Schema, Static Analysis Configs & Documentation Files ==="
