@@ -1594,3 +1594,362 @@ button {
   grid-column: 1 / -1;
   margin: 0;
 }
+
+/* =========================================
+   ISS-47 — Phase 2 UI/UX Improvements
+   ========================================= */
+
+:root {
+  --color-status-bottleneck: #F87171;
+  --color-status-offline: #60A5FA;
+}
+
+/* Shared form controls */
+
+.wallet-card select,
+.wallet-card input[type="number"],
+.organizer-dashboard select,
+.organizer-dashboard input[type="number"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-control);
+}
+
+.wallet-card label,
+.organizer-dashboard label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* Attendee Wallet */
+
+.wallet-card {
+  width: 100%;
+  max-width: 580px;
+  padding: 32px;
+}
+
+.wallet-card h2 {
+  margin-bottom: 28px;
+}
+
+.wallet-card select {
+  max-width: 360px;
+}
+
+.wallet-card .type-kpi {
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin-bottom: 24px;
+  color: var(--color-accent-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-card form {
+  padding: 20px;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.wallet-card .wallet-generate-button {
+  width: 100%;
+  max-width: none;
+  margin-top: 16px;
+}
+
+.wallet-card .wallet-qr {
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.wallet-qr-image {
+  display: flex;
+  padding: 12px;
+  width: 100%;
+  max-width: 280px;
+  background: #FFFFFF;
+  border-radius: 12px;
+}
+
+.wallet-qr-image svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wallet-qr progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--color-accent-primary);
+}
+
+.wallet-qr button {
+  width: 100%;
+  padding: 12px 16px;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-control);
+}
+
+.wallet-card .wallet-auto-rotate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 12px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.wallet-auto-rotate input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-accent-primary);
+}
+
+/* Flash discounts */
+
+.wallet-discount {
+  width: 100%;
+  margin: 16px 0;
+  padding: 20px;
+  background: #35281B;
+  border: 1px solid #FB9031;
+  border-left: 5px solid #FB9031;
+  border-radius: var(--radius-card);
+}
+
+.wallet-discount strong {
+  display: block;
+  font-size: 1.5rem;
+  color: #FFB974;
+}
+
+.wallet-discount p {
+  margin: 8px 0 0;
+  color: #F3F7FA;
+}
+
+/* Transactions */
+
+.wallet-card > .wallet-transaction,
+.wallet-transaction {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 8px;
+  text-align: left;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.wallet-transaction span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wallet-transaction strong {
+  flex-shrink: 0;
+}
+
+/* Organizer Dashboard KPI cards */
+
+.organizer-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.organizer-kpis > div {
+  padding: 20px;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.organizer-kpis span {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  margin-bottom: 12px;
+}
+
+.organizer-kpis strong {
+  display: block;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Simulator controls */
+
+.organizer-simulation-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.organizer-simulation-controls label {
+  margin: 0;
+}
+
+.organizer-simulation-controls button {
+  margin-top: 8px;
+}
+
+/* Simulation report */
+
+.organizer-report {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 24px;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.organizer-report h3 {
+  grid-column: 1 / -1;
+  margin: 0 0 8px;
+}
+
+.organizer-report p {
+  padding: 16px;
+  margin: 0;
+  background: var(--color-surface-panel);
+  border-radius: var(--radius-control);
+}
+
+/* Live H3 zones */
+
+.organizer-zone .h3-index {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-panel);
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.organizer-zone progress {
+  display: block;
+  margin: 16px 0;
+  height: 12px;
+}
+
+.organizer-zone label {
+  margin-top: 16px;
+}
+
+/* Accessible semantic status badges */
+
+.venue-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.venue-status--normal {
+  color: #BBF7D0;
+  background: #153D2C;
+}
+
+.venue-status--elevated {
+  color: #FDE68A;
+  background: #423819;
+}
+
+.venue-status--bottleneck {
+  color: #FECACA;
+  background: #452329;
+}
+
+.venue-status--offline {
+  color: #DBEAFE;
+  background: #20354D;
+}
+
+/* Responsive layouts */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .organizer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .organizer-grid,
+  .organizer-kpis,
+  .organizer-report {
+    grid-template-columns: 1fr;
+  }
+
+  .organizer-report {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .wallet-card {
+    padding: 16px;
+  }
+
+  .wallet-card form {
+    padding: 16px;
+  }
+
+  .wallet-card .wallet-qr {
+    padding: 12px;
+  }
+
+  .wallet-transaction {
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+}
+
+/* Accessible flash discount animation */
+
+@keyframes discount-pulse {
+  0%, 100% {
+    border-left-color: #FB9031;
+  }
+
+  50% {
+    border-left-color: #FFB974;
+  }
+}
+
+.wallet-card .wallet-discount {
+  animation: discount-pulse 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-discount {
+    animation: none;
+  }
+
+  .wallet-generate-button {
+    transition: none;
+  }
+}
