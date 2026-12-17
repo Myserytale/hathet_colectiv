@@ -63,6 +63,9 @@ jobs:
       - name: Frontend Static Code Analysis (ESLint)
         run: npm run lint
 
+      - name: Run Frontend Unit & Component Tests (Vitest)
+        run: npm test
+
       - name: Build Production Bundle
         run: npm run build
 
@@ -93,6 +96,21 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: "maven"
+          cache-dependency-path: backend/pom.xml
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
       - name: Apply schema.sql, verify idempotency & run verify_db.sql
         env:
           PGPASSWORD: pulsevenue_ci_pass
@@ -103,6 +121,20 @@ jobs:
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/seed.sql
           psql -h localhost -U pulsevenue -d pulsevenue -v ON_ERROR_STOP=1 -f database/verify_db.sql
           psql -h localhost -U pulsevenue -d pulsevenue -c "SELECT wallet_id, balance, currency FROM wallets ORDER BY wallet_id;"
+
+      - name: Run Live PostgreSQL JdbcStore Persistence & Full-Stack E2E Smoke Suite
+        env:
+          PGPASSWORD: pulsevenue_ci_pass
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/pulsevenue
+          SPRING_DATASOURCE_USERNAME: pulsevenue
+          SPRING_DATASOURCE_PASSWORD: pulsevenue_ci_pass
+        run: |
+          (cd backend && mvn -B -q clean package test-compile)
+          java -cp backend/target/pulsevenue-backend.jar:backend/target/test-classes com.pulsevenue.PulseVenueTest
+          bash scripts/e2e_test.sh
+          RECON="$(psql -h localhost -U pulsevenue -d pulsevenue -tAc 'SELECT net_drift || '\''|'\'' || balance_drift || '\''|'\'' || wallets_out_of_balance FROM v_ledger_reconciliation;')"
+          echo "Live PostgreSQL post-E2E reconciliation: $RECON"
+          test "$RECON" = "0.00|0.00|0"
 
   docs-and-governance:
     name: Architecture, Static Analysis & Governance Check
