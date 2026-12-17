@@ -1,7 +1,7 @@
 # PulseVenue — Offline-First Event Operations & Cashless Commerce Platform
 
 **Tech Stack:** Java 21 (JDK `HttpServer` MVP · Spring Boot 3.3 target) · React 18 (Vite) · PostgreSQL 16  
-**Completed Issues:** `ISS-01`, `ISS-02`, `ISS-03`, `ISS-05`, `ISS-06`, `ISS-07`, `ISS-08`, `ISS-10`, `ISS-11`, `ISS-12`, `ISS-13`, `ISS-14`, `ISS-15`, `ISS-17`, `ISS-19`, `ISS-25`
+**Completed Issues:** `ISS-01`, `ISS-02`, `ISS-03`, `ISS-04`, `ISS-05`, `ISS-06`, `ISS-07`, `ISS-08`, `ISS-10`, `ISS-11`, `ISS-12`, `ISS-13`, `ISS-14`, `ISS-15`, `ISS-16`, `ISS-17`, `ISS-18`, `ISS-19`, `ISS-20`, `ISS-21`, `ISS-22`, `ISS-24`, `ISS-25` · **Phase 2 Merged:** `#46`, `#47`, `#48`, `#49`, `#50`, `#52`
 
 ---
 
@@ -21,15 +21,15 @@
 
 | Role | Status | Owned Directories & Key Files | Issue / PR Plan |
 | :--- | :---: | :--- | :--- |
-| **Project Manager & DevOps** | ✅ **Initialized** | `.github/workflows/`, `docker-compose.yml`, `docs/pm/`, `scripts/` | `ISS-01` (✅), `ISS-18`, `ISS-27` |
-| **Software Architect** | ✅ **Initialized** | `docs/architecture/ARCHITECTURE.md`, `Models.java` (Contracts) | `ISS-03` (✅), `ISS-20` |
-| **Backend Developers (Java 21)** | 🟢 **In Progress** | `backend/src/main/java/com/pulsevenue/service/`, `simulator/` | `ISS-05` (✅), `ISS-10` (✅), `ISS-11` (✅), `ISS-12` (✅), `ISS-19` (✅), `ISS-24` |
-| **Frontend Developer (React)** | 🟢 **In Progress** | `frontend/src/App.jsx`, `frontend/src/components/` | `ISS-06` (✅), `ISS-13` (✅), `ISS-14` (✅), `ISS-22` |
-| **Database Engineer (PostgreSQL)** | 📋 Open for PRs | `database/schema.sql`, `database/seed.sql`, `database/ER_DIAGRAM.md` | `ISS-04`, `ISS-10` (✅), `ISS-21` |
-| **UI Designer** | 🟢 **In Progress** | `docs/ui/UI_DESIGN_SPEC.md`, `docs/ui/ISS-07_DESIGN_FOUNDATIONS.md`, `frontend/src/styles.css` | `ISS-07` (✅), `ISS-16`, `ISS-26` |
-| **Business Analyst (BA)** | 🟢 **In Progress** | `docs/ba/REQUIREMENTS_AND_USE_CASES.md` | `ISS-02` (✅), `ISS-15` (✅), `ISS-26` |
-| **QA / Tester** | ✅ **Done** | `docs/qa/TEST_PLAN.md`, `backend/src/test/java/com/pulsevenue/` | `ISS-08` (✅), `ISS-17` (✅), `ISS-25` (✅) |
-| **Technical Writer** | 📋 Open for PRs | `docs/technical_writing/USER_AND_API_GUIDE.md`, `README.md` | `ISS-09`, `ISS-23`, `ISS-27` |
+| **Project Manager & DevOps** | ✅ **Done** | `.github/workflows/`, `docker-compose.yml`, `docs/pm/`, `scripts/` | `ISS-01` (✅), `ISS-18` (✅ `#52`), `ISS-27` (🟡 `v1.0.0` tag pending) |
+| **Software Architect** | ✅ **Done** | `docs/architecture/ARCHITECTURE.md`, `Models.java` (Contracts) | `ISS-03` (✅), `ISS-20` (✅ `#52`) |
+| **Backend Developers (Java 21)** | ✅ **Done** | `backend/src/main/java/com/pulsevenue/service/`, `simulator/` | `ISS-05` (✅), `ISS-10` (✅), `ISS-11` (✅), `ISS-12` (✅), `ISS-19` (✅), `ISS-24` (✅ `#46`) |
+| **Frontend Developer (React)** | ✅ **Done** | `frontend/src/App.jsx`, `frontend/src/components/` | `ISS-06` (✅), `ISS-13` (✅), `ISS-14` (✅), `#47` (✅), `#48` (✅), `ISS-22` (✅) |
+| **Database Engineer (PostgreSQL)** | ✅ **Done** | `database/schema.sql`, `database/seed.sql`, `database/ER_DIAGRAM.md` | `ISS-04` (✅), `ISS-10` (✅), `ISS-21` (✅ `#49`) |
+| **UI Designer** | ✅ **Done** | `docs/ui/UI_DESIGN_SPEC.md`, `docs/ui/ISS-07_DESIGN_FOUNDATIONS.md`, `frontend/src/styles.css` | `ISS-07` (✅), `ISS-16` (✅ `#47`), `ISS-26` (UX ✅) |
+| **Business Analyst (BA)** | 🟢 **In Progress** | `docs/ba/REQUIREMENTS_AND_USE_CASES.md` | `ISS-02` (✅), `ISS-15` (✅), `ISS-26` (`#51`) |
+| **QA / Tester** | ✅ **Done** | `docs/qa/TEST_PLAN.md`, `backend/src/test/java/com/pulsevenue/` | `ISS-08` (✅), `ISS-17` (✅), `ISS-25` (✅), `#50` (✅) |
+| **Technical Writer** | 📋 Open for PRs | `docs/technical_writing/USER_AND_API_GUIDE.md`, `README.md` | `ISS-09`, `ISS-23`, `ISS-27` (`#51`) |
 
 ---
 

@@ -20,7 +20,7 @@ describe("PulseVenue React Components & Full User Flows (FE-10..FE-14)", () => {
     vi.restoreAllMocks();
   });
 
-  it("FE-10: AttendeeWallet generates signed QR token, displays balance/countdown, and expires cleanly", async () => {
+  it("FE-10: AttendeeWallet hydrates live balance, generates signed QR token, and expires cleanly", async () => {
     vi.useFakeTimers();
     const baseMs = 1762250000 * 1000;
     vi.setSystemTime(baseMs);
@@ -31,51 +31,108 @@ describe("PulseVenue React Components & Full User Flows (FE-10..FE-14)", () => {
       balanceSnapshot: 180.0,
     });
 
-    globalThis.fetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => token,
+    globalThis.fetch.mockImplementation(async (url) => {
+      if (String(url).includes("/api/v1/state")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            wallets: [
+              {
+                walletId: "w_attendee_01",
+                ownerName: "Alex Popescu (Attendee)",
+                role: "ATTENDEE",
+                balance: 180.0,
+                currency: "RON",
+              },
+            ],
+            activeDiscounts: [],
+            recentLedger: [],
+          }),
+        };
+      }
+      if (String(url).includes("/api/v1/qr/generate")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => token,
+        };
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
     });
 
     render(<AttendeeWallet />);
-    fireEvent.click(
-      screen.getByRole("button", { name: /Generate Payment Token/i })
-    );
 
     await act(async () => {
+      await Promise.resolve();
       await Promise.resolve();
     });
 
     expect(screen.getByText("Alex Popescu (Attendee)")).toBeInTheDocument();
     expect(screen.getByText("180.00 RON")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Generate Payment QR/i })
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
     expect(screen.getByText(/Expires in 5 seconds/i)).toBeInTheDocument();
     expect(screen.getByTitle(/PulseVenue payment QR code/i)).toBeInTheDocument();
 
-    // Advance clock past TTL -> QR must transition to expired state
+    // Advance clock past TTL -> expired QR is hidden cleanly
     await act(async () => {
       vi.advanceTimersByTime(6000);
     });
 
-    expect(screen.getByText("Token expired")).toBeInTheDocument();
     expect(
-      screen.getByText(/QR code expired\. Generate a new payment token\./i)
-    ).toBeInTheDocument();
+      screen.queryByTitle(/PulseVenue payment QR code/i)
+    ).not.toBeInTheDocument();
   });
 
   it("FE-11: AttendeeWallet surfaces an accessible alert when token generation fails", async () => {
-    globalThis.fetch.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-      json: async () => ({ error: "Server unavailable" }),
+    globalThis.fetch.mockImplementation(async (url) => {
+      if (String(url).includes("/api/v1/state")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            wallets: [
+              {
+                walletId: "w_attendee_01",
+                ownerName: "Alex Popescu (Attendee)",
+                role: "ATTENDEE",
+                balance: 180.0,
+                currency: "RON",
+              },
+            ],
+            activeDiscounts: [],
+            recentLedger: [],
+          }),
+        };
+      }
+      if (String(url).includes("/api/v1/qr/generate")) {
+        return {
+          ok: false,
+          status: 500,
+          json: async () => ({ error: "Server unavailable" }),
+        };
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
     });
 
     render(<AttendeeWallet />);
-    fireEvent.click(
-      screen.getByRole("button", { name: /Generate Payment Token/i })
-    );
+    const generateBtn = await screen.findByRole("button", {
+      name: /Generate Payment QR/i,
+    });
+    await waitFor(() => expect(generateBtn).not.toBeDisabled());
+    fireEvent.click(generateBtn);
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(/Failed to generate payment token/i);
+    expect(alert).toHaveTextContent(/Server unavailable/i);
   });
 
   it("FE-12: BartenderPos verifies signed QR offline, queues in IndexedDB, and syncs batch on reconnect", async () => {
@@ -167,66 +224,116 @@ describe("PulseVenue React Components & Full User Flows (FE-10..FE-14)", () => {
     expect(syncedPayloads[0].transactions[0].qrToken.nonce).toBe("pos_flow_n1");
   });
 
-  it("FE-13: OrganizerDashboard renders H3 zone occupancy, triggers BOTTLENECK + 20% Flash Discount, and resets", async () => {
-    globalThis.fetch
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          status: "processed",
-          activeDiscountsCount: 1,
-          discounts: [
-            {
-              discountId: "FD_Z_BAR_NORTH_Z_BAR_SOUTH",
-              congestedZoneId: "Z_BAR_NORTH",
-              targetZoneId: "Z_BAR_SOUTH",
-              discountPercent: 20,
-              promoMessage:
-                "Crowd alert at North Main Bar (93% full)! Head to South Chill Bar for 20% OFF!",
-              active: true,
+  it("FE-13: OrganizerDashboard renders live H3 zone occupancy, triggers BOTTLENECK + 20% Flash Discount, and runs 80k wave", async () => {
+    let surged = false;
+    globalThis.fetch.mockImplementation(async (url) => {
+      if (String(url).includes("/api/v1/state")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            totalAttendeesTracked: surged ? 49000 : 38000,
+            zones: [
+              {
+                zoneId: "Z_STAGE_MAIN",
+                name: "Main Stage Arena",
+                h3Index: "8a1e0a40213ffff",
+                capacity: 40000,
+                currentCount: 30000,
+                occupancyRatio: 0.75,
+                status: "ELEVATED",
+              },
+              {
+                zoneId: "Z_BAR_NORTH",
+                name: "North Main Bar",
+                h3Index: "8a1e0a40217ffff",
+                capacity: 15000,
+                currentCount: surged ? 14000 : 8000,
+                occupancyRatio: surged ? 14000 / 15000 : 8000 / 15000,
+                status: surged ? "BOTTLENECK" : "NORMAL",
+              },
+            ],
+            activeDiscounts: surged
+              ? [
+                  {
+                    discountId: "FD_Z_BAR_NORTH_Z_BAR_SOUTH",
+                    congestedZoneId: "Z_BAR_NORTH",
+                    targetZoneId: "Z_BAR_SOUTH",
+                    discountPercent: 20,
+                    promoMessage:
+                      "Crowd alert at North Main Bar (93% full)! Head to South Chill Bar for 20% OFF!",
+                    active: true,
+                  },
+                ]
+              : [],
+            recentLedger: [],
+          }),
+        };
+      }
+      if (String(url).includes("/api/v1/telemetry/simulate-tick")) {
+        surged = true;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ status: "processed", activeDiscountsCount: 1 }),
+        };
+      }
+      if (String(url).includes("/api/v1/simulator/run-wave")) {
+        surged = false;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            report: {
+              tickNumber: 1,
+              totalAgentsSimulated: 80000,
+              elapsedMillis: 42,
+              bottlenecksTriggered: [],
+              activeDiscountsCount: 0,
+              sampleBatchTransactionsSynced: 120,
             },
-          ],
-        }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        json: async () => ({
-          status: "processed",
-          activeDiscountsCount: 0,
-          discounts: [],
-        }),
-      });
+          }),
+        };
+      }
+      throw new Error(`Unexpected fetch URL: ${url}`);
+    });
 
     render(<OrganizerDashboard />);
 
-    expect(screen.getByText("Main Stage Arena")).toBeInTheDocument();
-    expect(screen.getByText("North Main Bar")).toBeInTheDocument();
-    expect(screen.getByText("ELEVATED")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Main Stage Arena" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "North Main Bar" })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/ELEVATED/)).toBeInTheDocument();
 
-    // Push North Main Bar slider to 14,000 / 15,000 (93.3% >= 85% BOTTLENECK)
-    const slider = screen.getByLabelText(/North Main Bar — Simulated Attendance/i);
-    fireEvent.change(slider, { target: { value: "14000" } });
+    // Push North Main Bar headcount to 14,000 / 15,000 (93.3% >= 85% BOTTLENECK)
+    const countInputs = screen.getAllByLabelText(/Simulated headcount/i);
+    fireEvent.change(countInputs[1], { target: { value: "14000" } });
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Simulate Crowd Congestion/i })
+      screen.getByRole("button", { name: /Update Crowd Telemetry/i })
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/Flash Discount: 20% OFF/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/20% OFF/, { selector: "strong" })
+      ).toBeInTheDocument();
     });
-    expect(screen.getByText("BOTTLENECK")).toBeInTheDocument();
+    expect(screen.getByText(/BOTTLENECK/)).toBeInTheDocument();
     expect(
       screen.getByText(/Head to South Chill Bar for 20% OFF!/i)
     ).toBeInTheDocument();
 
-    // Reset simulation clears bottleneck & active discounts
-    fireEvent.click(screen.getByRole("button", { name: /Reset Simulation/i }));
+    // Running an 80,000-agent wave renders Simulation Report and refreshes state
+    fireEvent.click(
+      screen.getByRole("button", { name: /Run 80,000-Agent Wave/i })
+    );
     await waitFor(() => {
-      expect(
-        screen.queryByText(/Flash Discount: 20% OFF/i)
-      ).not.toBeInTheDocument();
+      expect(screen.getByText("Simulation Report")).toBeInTheDocument();
     });
+    expect(screen.getByText(/Execution time: 42 ms/i)).toBeInTheDocument();
   });
 
   it("FE-14: App 3-tab navigation switches cleanly across Attendee, Offline POS, and Organizer views", async () => {
